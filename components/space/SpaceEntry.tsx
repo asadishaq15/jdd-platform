@@ -554,7 +554,7 @@ function RitualSection({ active, onRitual, onOil }: { active: boolean; onRitual:
       {active ? <><p className="c-h">Pause · Scent · Reflect · Act</p><p className="c-s">Active</p></> : <><p className="sec-text">Your invitation ritual begins when your card arrives.</p><p className="c-s muted">Preview</p></>}
       <div className="sec-act"><button className="tlink" type="button" onClick={onRitual}>{active ? "Open my invitation ritual" : "Read the steps"}</button></div>
       <div className="oil-block">
-        <p className="ob-h sc-title">Your State, on <em className="cu">skin</em>.</p>
+        <p className="ob-h sc-title">Your State, <em className="cu">worn</em>.</p>
         <p className="sec-text">A perfume oil to wear alone or layer with your favourite fragrance.</p>
         <div className="ob-acts"><button className="tlink" type="button" onClick={onOil}>Open my perfume oil ritual</button></div>
       </div>

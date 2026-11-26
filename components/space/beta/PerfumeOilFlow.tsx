@@ -48,8 +48,8 @@ export default function PerfumeOilFlow({
         }
       >
         {step === "intro" && (
-          <section className="beta-oil-view intro" aria-label="Your State, on skin">
-            <p className="eyebrow">Your State, on skin</p>
+          <section className="beta-oil-view intro" aria-label="Your State, worn">
+            <p className="eyebrow">Your State, worn</p>
             <div className="oil-p1">
               <h1 className="title sc-title">
                 Create your personal <em className="cu">scent</em>.
