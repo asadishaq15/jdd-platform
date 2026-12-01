@@ -82,13 +82,6 @@ export default function SpaceDeck({
   const slideTitle =
     slide.id === "world" && guest ? "Your stay" : slide.title;
 
-  useEffect(() => {
-    if (phaseRef.current !== "idle") return;
-    if (index === displayedRef.current) return;
-    displayedRef.current = index;
-    setDisplayedIndex(index);
-  }, [index]);
-
   const clearAnimTimer = useCallback(() => {
     if (animTimerRef.current != null) {
       window.clearTimeout(animTimerRef.current);
@@ -154,6 +147,12 @@ export default function SpaceDeck({
   }, [armAnimTimer, clearAnimTimer, finishEnter, onIndexChange, transitionEnabled]);
 
   goToRef.current = goTo;
+
+  // Programmatic index changes (e.g. Mark as received → intention) use the same enter animation.
+  useEffect(() => {
+    if (index === displayedRef.current) return;
+    goToRef.current(index);
+  }, [index]);
 
   const goPrev = useCallback(() => goTo(displayedRef.current - 1), [goTo]);
   const goNext = useCallback(() => goTo(displayedRef.current + 1), [goTo]);

@@ -109,16 +109,17 @@ export function attachDemoCode(state: SpaceState, code: string, visited: number)
   const resolvedCode = stays.find((stay) => stay.n === visited)?.code ?? code;
 
   const byProp: Record<string, SpacePropertySnapshot> = { ...(state.byProp || {}) };
-  let loaded: SpacePropertySnapshot;
-
   if (!sameStay) {
     const fromKey =
       fromGuest && state.visited != null ? propKeyForWorld(state.visited) : ACCT_PROP_KEY;
-    byProp[fromKey] = snapshotFromState(state);
-    loaded = byProp[propKeyForWorld(visited)] ?? emptySnapshot();
-  } else {
-    loaded = snapshotFromState(state);
+    // Save prior property progress, but strip card so a stale "received" is not kept for later.
+    const prior = snapshotFromState(state);
+    byProp[fromKey] = { ...prior, cardStatus: "none", order: null };
   }
+
+  // Every access-code attach starts a fresh bedside card (never revive local "received").
+  const fresh = emptySnapshot();
+  byProp[propKeyForWorld(visited)] = fresh;
 
   const resetCommitment = !sameStay && visited !== openStay;
 
@@ -129,9 +130,10 @@ export function attachDemoCode(state: SpaceState, code: string, visited: number)
     code: resolvedCode,
     visited,
     entryMode: "code",
-    cardStatus: loaded.cardStatus ?? "none",
-    order: loaded.order ?? null,
-    rsvps: loaded.rsvps ? { ...loaded.rsvps } : {},
+    cardStatus: "none",
+    order: null,
+    rsvps: {},
+    intentPrompt: false,
     ...(resetCommitment ? resetCommitmentPatch() : {}),
   };
 }

@@ -204,6 +204,38 @@ body.night .state-arch-panel-desc {
   margin-top: 0;
 }
 
+/*
+ * Recommended world: move both CTAs down inside the copy column.
+ * Desktop uses margin-top: auto against the arch height (no extra page height).
+ * Mobile shifts spacing from copy padding into the actions gap (net-neutral).
+ */
+@media (min-width: 901px) {
+  .visitor-app .scr[data-name="result"] .state-arch-panel {
+    align-items: stretch;
+  }
+
+  .visitor-app .scr[data-name="result"] .state-arch-panel-copy {
+    justify-content: flex-start;
+    padding-top: calc(clamp(48px, 8vh, 112px) + 64px);
+  }
+
+  .visitor-app .scr[data-name="result"] .state-arch-panel-actions {
+    margin-top: auto;
+    margin-bottom: 20px;
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .visitor-app .scr[data-name="result"] .state-arch-panel-copy {
+    padding-top: 68px;
+  }
+
+  .visitor-app .scr[data-name="result"] .state-arch-panel-actions {
+    margin-top: 28px;
+  }
+}
+
 /* Host scenes need a wide column so the large arch is not clipped */
 .visitor-app .state-arch-panel {
   padding-inline: 0;
@@ -274,6 +306,36 @@ body.night .state-arch-panel-desc {
 
   .state-arch-panel-actions .tlink.bp {
     min-width: min(280px, 100%);
+  }
+
+  /* Access-code “Your stay” — tighter stack on mobile only */
+  .visitor-app .scr[data-name="stay"] .state-arch-panel {
+    gap: 16px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-copy {
+    padding-top: 12px;
+    gap: 8px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-prop {
+    margin-top: 4px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-loc {
+    margin: 2px 0 4px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-desc {
+    margin-top: 6px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-line {
+    margin-top: 8px;
+  }
+
+  .visitor-app .scr[data-name="stay"] .state-arch-panel-actions {
+    margin-top: 20px;
   }
 }
 

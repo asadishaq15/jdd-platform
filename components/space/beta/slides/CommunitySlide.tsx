@@ -50,7 +50,6 @@ export default function CommunitySlide({
     <article className="beta-community" aria-label="My community">
       <div className="beta-community-hero">
         <h2 className="beta-community-title">My community</h2>
-        <p className="beta-mantra beta-community-mantra">{world.mantra}</p>
         <p className="beta-community-desc">
           <span className="beta-community-desc-body">{world.desc}</span>
         </p>

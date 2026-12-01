@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import AuthShell from "../../auth/AuthShell";
+import type { AccountSummary } from "../../../lib/space-data";
 import type { SpaceState } from "../../../lib/space-state";
+import type { SpaceUiVersion } from "../../../lib/space-ui-version";
 import type { HospitalityWorld } from "../../../lib/worlds";
+import SpaceBetaHeader, { type SpaceProfileAction } from "./SpaceBetaHeader";
 import "./order-card-flow.css";
 
 /** Matches embedded dashboard in space (1).html: delivery → payment → review → confirmed */
@@ -52,6 +54,14 @@ export default function OrderCardFlow({
   state,
   onSave,
   onClose,
+  account,
+  menuOpen,
+  uiVersion,
+  onUiVersionChange,
+  onToggleMenu,
+  onCloseMenu,
+  onProfileAction,
+  onSignOut,
 }: {
   world: HospitalityWorld;
   guestName: string;
@@ -59,6 +69,14 @@ export default function OrderCardFlow({
   state: SpaceState;
   onSave: (next: SpaceState) => void;
   onClose: () => void;
+  account: AccountSummary;
+  menuOpen: boolean;
+  uiVersion: SpaceUiVersion;
+  onUiVersionChange: (version: SpaceUiVersion) => void;
+  onToggleMenu: () => void;
+  onCloseMenu: () => void;
+  onProfileAction: (action: SpaceProfileAction) => void;
+  onSignOut: () => void;
 }) {
   const [step, setStep] = useState<Step>("delivery");
   const [delivery, setDelivery] = useState<Delivery>({
@@ -171,20 +189,28 @@ export default function OrderCardFlow({
   }
 
   return (
-    <div className="beta-order-overlay">
-      <AuthShell
-        wide
-        className="beta-order-shell"
+    <>
+      <SpaceBetaHeader
+        account={account}
+        menuOpen={menuOpen}
+        uiVersion={uiVersion}
+        onUiVersionChange={onUiVersionChange}
+        onToggleMenu={onToggleMenu}
+        onCloseMenu={onCloseMenu}
+        onProfileAction={onProfileAction}
+        onSignOut={onSignOut}
         topStart={
           step === "confirmed" ? (
             <span aria-hidden="true" />
           ) : (
-            <button className="demo-restart" type="button" onClick={goBack}>
+            <button className="beta-hback" type="button" onClick={goBack}>
               Back
             </button>
           )
         }
-      >
+      />
+
+      <div className="beta-order-overlay beta-order-flow">
         {step === "delivery" && (
           <section className="beta-order-view" aria-label="Delivery">
             <p className="eyebrow">1 of 3</p>
@@ -398,7 +424,7 @@ export default function OrderCardFlow({
             </div>
           </section>
         )}
-      </AuthShell>
-    </div>
+      </div>
+    </>
   );
 }

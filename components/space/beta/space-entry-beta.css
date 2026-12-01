@@ -353,6 +353,11 @@ body.night .space-entry-beta {
   outline: none;
 }
 
+.space-entry-beta .beta-notif-reminders {
+  padding: 22px 28px 24px;
+  text-align: left;
+}
+
 .space-entry-beta .pmenu-wrap {
   position: relative;
   display: flex;
@@ -1614,7 +1619,7 @@ body:not(.night) .beta-scene-light {
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  margin: 18px 0 0;
+  margin: 28px 0 0;
 }
 
 .beta-track {
@@ -1990,12 +1995,11 @@ body:not(.night) .beta-scene-light {
 }
 
 .beta-community-desc {
-  margin: 0;
+  margin: 0 auto;
   width: 100%;
-  max-width: 100%;
+  max-width: 72ch;
   color: var(--beta-soft-text);
-  /* Scale with hero width so the four nowrap lines never crop */
-  font-size: clamp(10.5px, 3.15cqi, 14.5px);
+  font-size: 14px;
   font-weight: 300;
   line-height: 1.75;
   text-align: center;
@@ -2581,6 +2585,27 @@ body:not(.night) .beta-scene-light {
   object-fit: cover;
 }
 
+/* Mobile: parent-relative width (avoid 100vw overflow/clip inside padded deck) */
+@media (max-width: 900px) {
+  .beta-circle-detail > .evt-photo {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: unset;
+    height: auto;
+    overflow: visible;
+    margin: 0 auto 28px;
+  }
+
+  .beta-circle-detail > .evt-photo img {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    max-height: none;
+    object-fit: contain;
+    object-position: center center;
+  }
+}
+
 .beta-circle-detail > .eyebrow {
   margin: 0 0 18px;
   color: var(--beta-muted);
@@ -2948,7 +2973,7 @@ body.night .beta-circle-detail > .body.dob-intro {
     height: auto;
     max-width: none;
     padding-inline: var(--pad-x);
-    gap: 28px;
+    gap: 18px;
   }
 
   .beta-world .beta-arch {
@@ -2959,13 +2984,19 @@ body.night .beta-circle-detail > .body.dob-intro {
 
   .beta-world .beta-split-copy {
     align-items: center;
-    padding-top: 36px;
+    padding-top: 16px;
     padding-left: 0;
     text-align: center;
   }
 
   .beta-world .beta-world-body {
     align-items: center;
+    margin-top: 12px;
+    gap: 10px;
+  }
+
+  .beta-world .beta-world-place {
+    margin: 4px 0 20px;
   }
 
   .beta-world .beta-world-place,
@@ -2973,8 +3004,14 @@ body.night .beta-circle-detail > .body.dob-intro {
     justify-content: center;
   }
 
+  /* Slight space above experience lines; leave lead (“Experience your State…”) unchanged */
+  .beta-world .beta-world-list {
+    margin-top: 8px;
+  }
+
   .beta-world-cta {
     align-items: center;
+    margin-top: 14px;
   }
 
   .beta-world .beta-scent-foot {
@@ -3189,7 +3226,7 @@ body.night .beta-circle-detail > .body.dob-intro {
   }
 
   .beta-community-desc {
-    max-width: 100%;
+    max-width: 72ch;
     padding-inline: 0;
     box-sizing: border-box;
   }
@@ -3341,4 +3378,35 @@ body.night .beta-circle-detail > .body.dob-intro {
     line-height: 1.45;
     white-space: normal;
   }
+}
+
+/* World-change loader (Explore / warn continue) */
+.beta-world-switch-load {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px var(--pad-x, 24px);
+  box-sizing: border-box;
+}
+
+.beta-world-switch-load .load-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.beta-world-switch-load-l1 {
+  display: block;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.beta-world-switch-load-l2 {
+  display: block;
+  font-size: 26px;
+  color: var(--fg);
 }

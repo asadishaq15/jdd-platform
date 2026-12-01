@@ -1,4 +1,4 @@
-/* Order my card — centered single column (no globe), matching space (1).html dashboard */
+/* Order my card — under SpaceBetaHeader when .beta-order-flow */
 
 .beta-order-overlay {
   position: fixed;
@@ -10,73 +10,38 @@
   overflow: hidden;
 }
 
-.beta-order-overlay .beta-order-shell,
-.beta-order-overlay .shell {
-  width: 100%;
-  max-width: none;
-  min-height: 100dvh;
-  height: 100%;
-  max-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) !important;
+/* Same header bottom rule as Explore / ritual / oil / world-warn */
+.space-entry-beta:has(> .beta-order-flow) > .beta-header,
+.space-entry-beta:has(> .beta-order-flow) > .top.dash-top {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--beta-line, var(--line));
+  background: var(--beta-bg, var(--bg));
 }
 
-.beta-order-overlay .aside {
-  display: none !important;
-}
-
-.beta-order-overlay .main {
-  display: flex;
-  flex-direction: column;
-  grid-column: 1 / -1;
-  min-height: 0;
-  height: 100%;
-  max-height: 100dvh;
-  overflow: hidden;
-  width: 100%;
-  max-width: none;
-}
-
-.beta-order-overlay .top {
-  width: 100%;
-}
-
-.beta-order-overlay .stage {
-  display: flex !important;
+/* Order body sits under SpaceBetaHeader inside space-entry-beta */
+.space-entry-beta > .beta-order-flow {
+  position: relative;
+  inset: auto;
+  z-index: auto;
   flex: 1;
   min-height: 0;
   width: 100%;
+  height: auto;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  align-items: center;
-  justify-content: center;
   padding: 8px 24px calc(env(safe-area-inset-bottom, 0px) + 40px);
+  box-sizing: border-box;
 }
 
-.beta-order-overlay .panel {
+.space-entry-beta > .beta-order-flow .beta-order-view {
   width: min(380px, 100%);
-  max-width: 380px !important;
-  margin: 0 auto;
-  padding-bottom: 8px;
-  text-align: center;
-}
-
-.beta-order-overlay .demo-restart {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  cursor: pointer;
-}
-
-.beta-order-overlay .demo-restart:hover {
-  color: var(--fg);
+  margin-inline: auto;
 }
 
 .beta-order-view {
@@ -348,6 +313,24 @@ body.night .beta-order-overlay .dform .btn.primary.order-cta:focus-visible {
   justify-content: center;
 }
 
+/* Confirmed: wide enough for one-line title on desktop (other steps stay 380px) */
+.space-entry-beta > .beta-order-flow .beta-order-view.beta-order-confirmed {
+  width: min(720px, 100%);
+}
+
+.beta-order-confirmed > .title {
+  margin: 0;
+  font-size: clamp(28px, 3.6vw, 36px);
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+
+.beta-order-confirmed > .body.dob-intro {
+  margin-top: 18px;
+  white-space: nowrap;
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .beta-order-overlay .stage {
     padding-left: 20px;
@@ -369,5 +352,23 @@ body.night .beta-order-overlay .dform .btn.primary.order-cta:focus-visible {
 
   .beta-order-overlay .pay3-row {
     gap: 12px;
+  }
+
+  /* Mobile: title wraps like reference; status stays one line */
+  .space-entry-beta > .beta-order-flow .beta-order-view.beta-order-confirmed {
+    width: min(380px, 100%);
+  }
+
+  .beta-order-confirmed > .title {
+    white-space: normal;
+    text-wrap: balance;
+    font-size: clamp(26px, 7vw, 34px);
+    max-width: 11em;
+  }
+
+  .beta-order-confirmed > .body.dob-intro {
+    white-space: nowrap;
+    font-size: 13px;
+    letter-spacing: 0;
   }
 }

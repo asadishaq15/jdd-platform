@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GradientDefs from "../../layout/GradientDefs";
 import type { CardOrder } from "../../../lib/space-data";
 import type { SpaceUiVersion } from "../../../lib/space-ui-version";
@@ -11,7 +11,6 @@ import {
   attachDemoCode,
   chooseWorldAsActive,
   hasSpaceCommitment,
-  isAccessCodeStayChange,
   migrateStaysFromCode,
 } from "../../../lib/space-property-snapshot";
 import { persistDiscoveryProfile } from "../../../lib/discovery-persist";
@@ -47,7 +46,6 @@ import "./space-entry-beta.css";
 
 type ProfilePanel = "account" | "orders" | "stays" | "reminders" | "delete" | null;
 
-const IDENTITY_SLIDE_INDEX = SPACE_SLIDES.findIndex((slide) => slide.id === "identity");
 const WORLD_SLIDE_INDEX = SPACE_SLIDES.findIndex((slide) => slide.id === "world");
 const SCENT_SLIDE_INDEX = SPACE_SLIDES.findIndex((slide) => slide.id === "scent");
 const RITUAL_SLIDE_INDEX = SPACE_SLIDES.findIndex((slide) => slide.id === "ritual");
@@ -84,10 +82,20 @@ export default function SpaceEntryBeta({
   const [accessCodeOpen, setAccessCodeOpen] = useState(false);
   /** Pending Explore world when commitment exists (HTML #v-worldwarn). */
   const [pendingWorld, setPendingWorld] = useState<number | null>(null);
+  const [worldSwitchLoading, setWorldSwitchLoading] = useState(false);
+  const worldSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markReceivedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setAccount(initialAccount);
   }, [initialAccount]);
+
+  useEffect(() => {
+    return () => {
+      if (worldSwitchTimerRef.current) clearTimeout(worldSwitchTimerRef.current);
+      if (markReceivedTimerRef.current) clearTimeout(markReceivedTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const next = buildDashboardSpaceState({
@@ -135,23 +143,32 @@ export default function SpaceEntryBeta({
   }
 
   function applyChosenWorld(n: number) {
-    const next = chooseWorldAsActive(state, n);
-    updateState(next);
-    void trackProductEvent({
-      name: "world_chosen",
-      worldNumber: n,
-      metadata: {
-        recommended_world: state.recommended || 0,
-        chosen_world: n,
-        source: "explore",
-      },
-    });
-    void persistDiscoveryProfile(next);
+    const snapshot = state;
+    const recommended = state.recommended || 0;
     setPendingWorld(null);
     setExploreOpen(false);
     setJourneyOpen(false);
-    // HTML toSpace(null, true) after world change — open My Space from the first slide.
-    if (IDENTITY_SLIDE_INDEX >= 0) setSlideIndex(IDENTITY_SLIDE_INDEX);
+    setWorldSwitchLoading(true);
+    if (worldSwitchTimerRef.current) clearTimeout(worldSwitchTimerRef.current);
+    // Brief “Opening your private space” beat (HTML loading ~1.7s).
+    worldSwitchTimerRef.current = setTimeout(() => {
+      worldSwitchTimerRef.current = null;
+      const next = chooseWorldAsActive(snapshot, n);
+      updateState(next);
+      void trackProductEvent({
+        name: "world_chosen",
+        worldNumber: n,
+        metadata: {
+          recommended_world: recommended,
+          chosen_world: n,
+          source: "explore",
+        },
+      });
+      void persistDiscoveryProfile(next);
+      // After Explore world change — open My chosen world.
+      if (WORLD_SLIDE_INDEX >= 0) setSlideIndex(WORLD_SLIDE_INDEX);
+      setWorldSwitchLoading(false);
+    }, 1700);
   }
 
   function chooseWorldFromExplore(n: number) {
@@ -188,7 +205,13 @@ export default function SpaceEntryBeta({
       cardStatus: "received",
       intentPrompt: true,
     });
-    if (INTENTION_SLIDE_INDEX >= 0) setSlideIndex(INTENTION_SLIDE_INDEX);
+    // Brief beat so “Received” is visible, then animate to My intention via SpaceDeck goTo.
+    if (INTENTION_SLIDE_INDEX < 0) return;
+    if (markReceivedTimerRef.current) clearTimeout(markReceivedTimerRef.current);
+    markReceivedTimerRef.current = setTimeout(() => {
+      markReceivedTimerRef.current = null;
+      setSlideIndex(INTENTION_SLIDE_INDEX);
+    }, 500);
   }
 
   function signOut() {
@@ -198,77 +221,6 @@ export default function SpaceEntryBeta({
   const activeCircleEvent = circleDetailId
     ? [...circleEvents, ...communityCircleForWorld(world)].find((event) => event.id === circleDetailId) || null
     : null;
-
-  if (flow === "order") {
-    return (
-      <OrderCardFlow
-        world={world}
-        guestName={guestName}
-        activeStayId={connectedStay?.id}
-        state={state}
-        onSave={updateState}
-        onClose={() => {
-          setFlow(null);
-          if (SCENT_SLIDE_INDEX >= 0) setSlideIndex(SCENT_SLIDE_INDEX);
-        }}
-      />
-    );
-  }
-
-  if (flow === "oil") {
-    return (
-      <PerfumeOilFlow
-        world={world}
-        state={state}
-        onClose={() => {
-          setFlow(null);
-          if (RITUAL_SLIDE_INDEX >= 0) setSlideIndex(RITUAL_SLIDE_INDEX);
-        }}
-      />
-    );
-  }
-
-  if (flow === "ritual") {
-    return (
-      <InvitationRitualFlow
-        state={state}
-        active={ritualActive}
-        onSave={updateState}
-        onClose={() => {
-          setFlow(null);
-          if (RITUAL_SLIDE_INDEX >= 0) setSlideIndex(RITUAL_SLIDE_INDEX);
-        }}
-      />
-    );
-  }
-
-  if (accessCodeOpen) {
-    return (
-      <BetaAccessCodeFlow
-        onClose={() => setAccessCodeOpen(false)}
-        onComplete={({ code, visited }) => {
-          const stayChanged = isAccessCodeStayChange(state, visited);
-          updateState(attachDemoCode(state, code, visited));
-          setAccessCodeOpen(false);
-          // New/different stay → Scent so bedside Mark as received is visible; same stay → identity.
-          if (stayChanged && SCENT_SLIDE_INDEX >= 0) {
-            setSlideIndex(SCENT_SLIDE_INDEX);
-          } else if (IDENTITY_SLIDE_INDEX >= 0) {
-            setSlideIndex(IDENTITY_SLIDE_INDEX);
-          }
-        }}
-      />
-    );
-  }
-
-  if (pendingWorld != null) {
-    return (
-      <WorldWarnFlow
-        onContinue={() => applyChosenWorld(pendingWorld)}
-        onKeep={() => setPendingWorld(null)}
-      />
-    );
-  }
 
   function handleProfileAction(action: SpaceProfileAction) {
     if (action === "journey") {
@@ -461,7 +413,7 @@ export default function SpaceEntryBeta({
       )}
 
       <SpaceEventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
-      {exploreOpen ? (
+      {exploreOpen && pendingWorld == null ? (
         <StatesExplorePage
           account={account}
           uiVersion={uiVersion}
@@ -481,6 +433,139 @@ export default function SpaceEntryBeta({
       <LegalSheet open={legalOpen} onClose={() => setLegalOpen(false)} />
     </>
   );
+
+  const headerProps = {
+    account,
+    menuOpen,
+    uiVersion,
+    onUiVersionChange,
+    onToggleMenu: () => setMenuOpen((value) => !value),
+    onCloseMenu: () => setMenuOpen(false),
+    onProfileAction: handleProfileAction,
+    onSignOut: signOut,
+  } as const;
+
+  if (flow === "order") {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <OrderCardFlow
+          world={world}
+          guestName={guestName}
+          activeStayId={connectedStay?.id}
+          state={state}
+          onSave={updateState}
+          onClose={() => {
+            setFlow(null);
+            if (SCENT_SLIDE_INDEX >= 0) setSlideIndex(SCENT_SLIDE_INDEX);
+          }}
+          {...headerProps}
+        />
+        {profileOverlays}
+      </main>
+    );
+  }
+
+  if (accessCodeOpen) {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <BetaAccessCodeFlow
+          onClose={() => setAccessCodeOpen(false)}
+          onComplete={({ code, visited }) => {
+            updateState(attachDemoCode(state, code, visited));
+            setAccessCodeOpen(false);
+            // After stay code selection → chosen world (2nd dashboard slide).
+            if (WORLD_SLIDE_INDEX >= 0) setSlideIndex(WORLD_SLIDE_INDEX);
+          }}
+          {...headerProps}
+        />
+        {profileOverlays}
+      </main>
+    );
+  }
+
+  if (flow === "oil") {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <PerfumeOilFlow
+          world={world}
+          state={state}
+          onClose={() => {
+            setFlow(null);
+            if (RITUAL_SLIDE_INDEX >= 0) setSlideIndex(RITUAL_SLIDE_INDEX);
+          }}
+          {...headerProps}
+        />
+        {profileOverlays}
+      </main>
+    );
+  }
+
+  if (flow === "ritual") {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <InvitationRitualFlow
+          state={state}
+          active={ritualActive}
+          onSave={updateState}
+          onClose={() => {
+            setFlow(null);
+            if (RITUAL_SLIDE_INDEX >= 0) setSlideIndex(RITUAL_SLIDE_INDEX);
+          }}
+          {...headerProps}
+        />
+        {profileOverlays}
+      </main>
+    );
+  }
+
+  if (worldSwitchLoading) {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <section className="beta-world-switch-load" aria-label="Loading" aria-live="polite">
+          <div className="loader" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle className="ring" cx="60" cy="60" r="46" />
+              <circle className="arc" cx="60" cy="60" r="46" pathLength="1" />
+            </svg>
+          </div>
+          <p className="load-title">
+            <span className="beta-world-switch-load-l1">One moment.</span>
+            <span className="beta-world-switch-load-l2">Opening your private space.</span>
+          </p>
+        </section>
+      </main>
+    );
+  }
+
+  if (pendingWorld != null) {
+    return (
+      <main className="space-entry-beta">
+        <GradientDefs />
+        <SpaceBetaHeader
+          {...headerProps}
+          topStart={
+            <button
+              className="beta-hback"
+              type="button"
+              onClick={() => setPendingWorld(null)}
+            >
+              Back
+            </button>
+          }
+        />
+        <WorldWarnFlow
+          onContinue={() => applyChosenWorld(pendingWorld)}
+          onKeep={() => setPendingWorld(null)}
+        />
+        {profileOverlays}
+      </main>
+    );
+  }
 
   return (
     <main className="space-entry-beta">

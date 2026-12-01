@@ -84,10 +84,12 @@ export default function SpaceNotificationsDropdown({
   open,
   items,
   onAnswer,
+  onOpenReminders,
 }: {
   open: boolean;
   items: NotificationItemView[];
   onAnswer: (id: string, yes: boolean) => void;
+  onOpenReminders: () => void;
 }) {
   if (!open) return null;
 
@@ -114,6 +116,18 @@ export default function SpaceNotificationsDropdown({
           )}
         </div>
       ))}
+      <div className="beta-notif-reminders">
+        <button
+          className="beta-text-link"
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenReminders();
+          }}
+        >
+          Reminders
+        </button>
+      </div>
     </div>
   );
 }

@@ -81,7 +81,6 @@ export default function StatesExplorePage({
         menuOpen={menuOpen}
         uiVersion={uiVersion}
         onUiVersionChange={onUiVersionChange}
-        showUiToggle={false}
         onToggleMenu={() => setMenuOpen((value) => !value)}
         onCloseMenu={() => setMenuOpen(false)}
         onProfileAction={(action) => {

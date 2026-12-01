@@ -170,6 +170,40 @@ body.night .space-entry .beta-notifs {
   color: var(--bg);
 }
 .space-entry .beta-notif-btn:hover { border-color: #d6a06d; }
+.space-entry .beta-notif-reminders {
+  padding: 22px 28px 24px;
+  text-align: left;
+}
+.space-entry .beta-notif-reminders .beta-text-link {
+  position: relative;
+  padding: 0 0 10px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  text-decoration: none;
+  cursor: pointer;
+}
+.space-entry .beta-notif-reminders .beta-text-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b98b5c 15%,
+    #e2b07a 50%,
+    #b98b5c 85%,
+    transparent
+  );
+  pointer-events: none;
+}
 .space-ui-toggle {
   display: inline-flex;
   align-items: center;

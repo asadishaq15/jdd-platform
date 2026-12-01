@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import AuthShell from "../../auth/AuthShell";
+import type { AccountSummary } from "../../../lib/space-data";
 import type { SpaceState } from "../../../lib/space-state";
+import type { SpaceUiVersion } from "../../../lib/space-ui-version";
 import type { HospitalityWorld } from "../../../lib/worlds";
+import SpaceBetaHeader, { type SpaceProfileAction } from "./SpaceBetaHeader";
 import "./perfume-oil-flow.css";
 
 type Step = "intro" | "ritual";
@@ -16,10 +18,26 @@ export default function PerfumeOilFlow({
   world,
   state,
   onClose,
+  account,
+  menuOpen,
+  uiVersion,
+  onUiVersionChange,
+  onToggleMenu,
+  onCloseMenu,
+  onProfileAction,
+  onSignOut,
 }: {
   world: HospitalityWorld;
   state: SpaceState;
   onClose: () => void;
+  account: AccountSummary;
+  menuOpen: boolean;
+  uiVersion: SpaceUiVersion;
+  onUiVersionChange: (version: SpaceUiVersion) => void;
+  onToggleMenu: () => void;
+  onCloseMenu: () => void;
+  onProfileAction: (action: SpaceProfileAction) => void;
+  onSignOut: () => void;
 }) {
   const [step, setStep] = useState<Step>("intro");
   const [buyOpen, setBuyOpen] = useState(false);
@@ -37,16 +55,24 @@ export default function PerfumeOilFlow({
   }
 
   return (
-    <div className="beta-oil-overlay">
-      <AuthShell
-        wide
-        className="beta-oil-shell"
+    <>
+      <SpaceBetaHeader
+        account={account}
+        menuOpen={menuOpen}
+        uiVersion={uiVersion}
+        onUiVersionChange={onUiVersionChange}
+        onToggleMenu={onToggleMenu}
+        onCloseMenu={onCloseMenu}
+        onProfileAction={onProfileAction}
+        onSignOut={onSignOut}
         topStart={
-          <button className="oil-top-back" type="button" onClick={goBack}>
+          <button className="beta-hback" type="button" onClick={goBack}>
             Back
           </button>
         }
-      >
+      />
+
+      <div className="beta-oil-overlay beta-oil-flow">
         {step === "intro" && (
           <section className="beta-oil-view intro" aria-label="Your State, worn">
             <p className="eyebrow">Your State, worn</p>
@@ -83,7 +109,7 @@ export default function PerfumeOilFlow({
         )}
 
         {step === "ritual" && (
-          <section className="beta-oil-view" aria-label="Your perfume oil ritual">
+          <section className="beta-oil-view ritual-steps" aria-label="Your perfume oil ritual">
             <h1 className="title rit-top">
               Your perfume oil <em className="cu">ritual</em>.
             </h1>
@@ -142,38 +168,38 @@ export default function PerfumeOilFlow({
             </p>
           </section>
         )}
-      </AuthShell>
 
-      {buyOpen ? (
-        <div
-          className="jmodal open"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setBuyOpen(false);
-          }}
-        >
-          <section
-            className="jm-in glass"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Where to buy"
+        {buyOpen ? (
+          <div
+            className="jmodal open"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setBuyOpen(false);
+            }}
           >
-            <p className="ret-pos">
-              Available exclusively at {pointOfSaleLabel(world.property)} at {world.property}.
-            </p>
-            <p className="ret-note">Space offers scented cards only.</p>
-            <p className="jm-text bn-lines oil-live">
-              <span>In the live platform, this opens directions</span>
-              <span>to the point of sale at {world.property}.</span>
-            </p>
-            <p className="links small">
-              <button className="tlink" type="button" onClick={() => setBuyOpen(false)}>
-                Close
-              </button>
-            </p>
-          </section>
-        </div>
-      ) : null}
-    </div>
+            <section
+              className="jm-in glass"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Where to buy"
+            >
+              <p className="ret-pos">
+                Available exclusively at {pointOfSaleLabel(world.property)} at {world.property}.
+              </p>
+              <p className="ret-note">Space offers scented cards only.</p>
+              <p className="jm-text bn-lines oil-live">
+                <span>In the live platform, this opens directions</span>
+                <span>to the point of sale at {world.property}.</span>
+              </p>
+              <p className="links small">
+                <button className="tlink" type="button" onClick={() => setBuyOpen(false)}>
+                  Close
+                </button>
+              </p>
+            </section>
+          </div>
+        ) : null}
+      </div>
+    </>
   );
 }

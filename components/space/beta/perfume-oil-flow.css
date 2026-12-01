@@ -1,4 +1,4 @@
-/* Full-viewport AuthShell takeover for perfume oil ritual */
+/* Perfume oil ritual — under SpaceBetaHeader when .beta-oil-flow */
 
 .beta-oil-overlay {
   position: fixed;
@@ -8,6 +8,79 @@
   height: 100dvh;
   background: var(--bg);
   overflow: hidden;
+}
+
+/* Same header bottom rule as Explore / My Journey / world-warn */
+.space-entry-beta:has(> .beta-oil-flow) > .beta-header,
+.space-entry-beta:has(> .beta-oil-flow) > .top.dash-top {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--beta-line, var(--line));
+  background: var(--beta-bg, var(--bg));
+}
+
+/* Oil flow body sits under SpaceBetaHeader inside space-entry-beta */
+.space-entry-beta > .beta-oil-flow {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 24px calc(env(safe-area-inset-bottom, 0px) + 40px);
+  box-sizing: border-box;
+}
+
+/* Steps: fill remaining height under header (intro stays centered) */
+.space-entry-beta > .beta-oil-flow:has(.ritual-steps) {
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 20px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+.space-entry-beta > .beta-oil-flow .beta-oil-view {
+  width: min(520px, 100%);
+  margin-inline: auto;
+}
+
+.space-entry-beta > .beta-oil-flow .beta-oil-view.ritual-steps {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Steps list fills space ABOVE the CTA — CTA stays clear below */
+.space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 28px;
+  margin-bottom: 0;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv li {
+  flex: 1 1 auto;
+  align-content: center;
+  padding: 18px 0;
 }
 
 /* Full-viewport single column — never leave an empty second auth-shell track */
@@ -101,7 +174,8 @@
 .beta-oil-view .title.rit-top {
   margin-top: 8px;
   margin-bottom: 0;
-  font-size: clamp(32px, 6vw, 40px);
+  flex-shrink: 0;
+  font-size: clamp(28px, 6vw, 34px);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -237,9 +311,10 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
   -webkit-text-fill-color: #0e0d0b !important;
 }
 
+/* Shared ritv metrics — roomy spacing like the steps attachment */
 .beta-oil-overlay .rit.ritv {
   list-style: none;
-  margin: 22px auto 0;
+  margin: 14px auto 0;
   padding: 0;
   width: 100%;
   max-width: 100%;
@@ -271,7 +346,7 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
 .beta-oil-overlay .rit-h {
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(26px, 4.5vw, 30px);
+  font-size: clamp(26px, 4.2vw, 30px);
   line-height: 1.12;
   color: var(--fg);
 }
@@ -280,7 +355,7 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
   margin-top: 6px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.6;
 }
 
@@ -330,7 +405,15 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
 }
 
 .beta-oil-overlay .beta-oil-view .rit.ritv + .stay-actions {
-  margin-top: 36px;
+  margin-top: 24px !important;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.space-entry-beta > .beta-oil-flow .ritual-steps > .links.small {
+  flex: 0 0 auto;
+  margin-top: 12px;
 }
 
 .beta-oil-overlay .beta-oil-view .rit.ritv + .stay-actions .tlink {
@@ -361,6 +444,37 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
   .beta-oil-overlay .bn-lines span,
   .beta-oil-overlay .close-line {
     white-space: normal;
+  }
+
+  /* Ritual steps: stop stretching rows (match invitation ritual mobile spacing) */
+  .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    margin-top: 22px;
+    gap: 0;
+  }
+
+  .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv li {
+    flex: 0 0 auto;
+    align-content: start;
+    padding: 16px 0;
+  }
+
+  .beta-oil-overlay .rit.ritv li {
+    padding: 16px 0;
+  }
+
+  .beta-oil-overlay .rit-n {
+    padding-top: 7px;
+  }
+
+  .beta-oil-overlay .rit-t {
+    margin-top: 6px;
+  }
+
+  /* Sit Where to buy under the steps with a bit more air */
+  .beta-oil-overlay .beta-oil-view .rit.ritv + .stay-actions {
+    margin-top: 32px !important;
   }
 }
 

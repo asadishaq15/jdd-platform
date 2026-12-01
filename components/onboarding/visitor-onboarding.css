@@ -514,6 +514,16 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
     margin-left:0;
     margin-right:0;
   }
+  /* DOB: sit content nearer the vertical center on phones only */
+  .visitor-app .scr[data-name="dob"] .col{
+    justify-content:center;
+  }
+  .visitor-app .scr[data-name="dob"] .stage{
+    flex:0 0 auto;
+    justify-content:center;
+    padding-top:12px;
+    padding-bottom:20px;
+  }
 }
 .visitor-app .have-acct { margin: 22px 0 0; text-align: center; font: 400 13px var(--sans); color: var(--muted); }
 .visitor-app .top-signin { position: relative; background: none; border: 0; padding: 0; cursor: pointer; font: 400 13px var(--sans); color: var(--fg); letter-spacing: var(--ls); }

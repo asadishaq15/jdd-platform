@@ -2,19 +2,42 @@
 
 import { useMemo, useState } from "react";
 import {
-  asProfileReminderFrequency,
-  type ProfileReminderFrequency,
+  asRitualFrequency,
+  type RitualReminderFrequency,
   type SpaceState,
 } from "../../../lib/space-state";
-import "./space-drawer.css";
+import "./invitation-ritual-flow.css";
 
 type ReminderDraft = {
   action: string;
-  frequency: ProfileReminderFrequency;
+  frequency: RitualReminderFrequency;
   date: string;
+  weekDay: string;
   time: string;
   tz: string;
 };
+
+const WEEK_DAYS = [
+  { value: "monday", label: "Monday" },
+  { value: "tuesday", label: "Tuesday" },
+  { value: "wednesday", label: "Wednesday" },
+  { value: "thursday", label: "Thursday" },
+  { value: "friday", label: "Friday" },
+  { value: "saturday", label: "Saturday" },
+  { value: "sunday", label: "Sunday" },
+] as const;
+
+function weekDayIn(tz: string) {
+  try {
+    const long = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      weekday: "long",
+    }).format(new Date());
+    return long.toLowerCase();
+  } catch {
+    return "monday";
+  }
+}
 
 function userTimeZone() {
   try {
@@ -45,39 +68,51 @@ function timezoneOptions(preferred: string) {
     list = [];
   }
   if (!list.length) {
-    list = ["UTC", "Europe/London", "Europe/Paris", "Asia/Karachi", "America/New_York", "America/Los_Angeles"];
+    list = [
+      "UTC",
+      "Europe/London",
+      "Europe/Paris",
+      "Europe/Zurich",
+      "Asia/Tokyo",
+      "Asia/Karachi",
+      "America/New_York",
+      "America/Los_Angeles",
+      "Australia/Sydney",
+    ];
   }
   if (preferred && !list.includes(preferred)) list = [preferred, ...list];
   return list;
 }
 
 function blankReminder(): ReminderDraft {
-  return { action: "", frequency: "off", date: "", time: "09:00", tz: userTimeZone() };
+  const tz = userTimeZone();
+  return {
+    action: "",
+    frequency: "once",
+    date: dayIn(tz),
+    weekDay: weekDayIn(tz),
+    time: "09:00",
+    tz,
+  };
 }
 
 function reminderFromState(state: SpaceState): ReminderDraft {
   const base = blankReminder();
   const saved = state.reminder;
   if (!saved) return base;
+  const frequency = asRitualFrequency(saved.frequency);
+  const tz = saved.tz || base.tz;
   return {
     action: saved.action || "",
-    frequency: asProfileReminderFrequency(saved.frequency),
-    date: saved.date || "",
+    frequency,
+    date: saved.date || (frequency === "once" ? dayIn(tz) : ""),
+    weekDay: saved.weekDay || weekDayIn(tz),
     time: saved.time || "09:00",
-    tz: saved.tz || base.tz,
+    tz,
   };
 }
 
-function nextReminderText(draft: ReminderDraft) {
-  if (!draft.action.trim() || draft.frequency === "off") return "Reminders are off.";
-  if (draft.frequency === "once") {
-    return draft.date
-      ? `Reminder on ${draft.date} at ${draft.time} (${draft.tz}).`
-      : "Choose a date for the reminder.";
-  }
-  return `Daily at ${draft.time} (${draft.tz}).`;
-}
-
+/** Same Reminders editor as Open my ritual → Act (identical markup + ritual CSS). */
 export default function SpaceRemindersModal({
   state,
   onClose,
@@ -89,33 +124,40 @@ export default function SpaceRemindersModal({
 }) {
   const [draft, setDraft] = useState<ReminderDraft>(() => reminderFromState(state));
   const [note, setNote] = useState("");
-  const [previewOpen, setPreviewOpen] = useState(false);
   const zones = useMemo(() => timezoneOptions(draft.tz), [draft.tz]);
 
-  function setFrequency(frequency: ProfileReminderFrequency) {
+  function setFrequency(frequency: RitualReminderFrequency) {
     setDraft((prev) => ({
       ...prev,
       frequency,
       date: frequency === "once" && !prev.date ? dayIn(prev.tz) : prev.date,
+      weekDay:
+        frequency === "weekly" && !prev.weekDay ? weekDayIn(prev.tz) : prev.weekDay,
     }));
     setNote("");
   }
 
   function save() {
-    const action = draft.action.trim();
+    const tz = draft.tz || userTimeZone();
     const next: ReminderDraft = {
       ...draft,
-      action,
-      frequency: action ? draft.frequency : "off",
+      action: draft.action.trim(),
+      frequency: draft.frequency,
       time: draft.time || "09:00",
-      tz: draft.tz || userTimeZone(),
+      tz,
+      date: draft.frequency === "once" ? draft.date || dayIn(tz) : "",
+      weekDay:
+        draft.frequency === "weekly"
+          ? draft.weekDay || weekDayIn(tz)
+          : draft.weekDay,
     };
     onSave({
       ...state,
       reminder: {
         action: next.action,
         frequency: next.frequency,
-        date: next.date || undefined,
+        date: next.frequency === "once" ? next.date || undefined : undefined,
+        weekDay: next.frequency === "weekly" ? next.weekDay || undefined : undefined,
         time: next.time || undefined,
         tz: next.tz || undefined,
       },
@@ -125,100 +167,139 @@ export default function SpaceRemindersModal({
   }
 
   return (
-    <div
-      className="jmodal open"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section className="jm-in glass space-reminders" role="dialog" aria-modal="true" aria-label="Reminders">
-        <h2 className="jm-title">Reminders</h2>
-        <div className="ae">
-          <label className="ae-l" htmlFor="space-reminder-action">My action</label>
-          <input
-            id="space-reminder-action"
-            className="ae-in"
-            maxLength={140}
-            placeholder="Write one action — optional"
-            value={draft.action}
-            onChange={(event) => {
-              setDraft((prev) => ({ ...prev, action: event.target.value }));
-              setNote("");
-            }}
-          />
-          <p className="ae-l">Reminder</p>
-          <div className="ae-seg" role="radiogroup" aria-label="Reminder frequency">
-            {([
-              ["off", "Off"],
-              ["once", "Once"],
-              ["daily", "Daily"],
-            ] as const).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={`seg-b${draft.frequency === value ? " on" : ""}`}
-                role="radio"
-                aria-checked={draft.frequency === value}
-                onClick={() => setFrequency(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          {draft.frequency === "once" ? (
-            <div className="ae-row">
-              <label className="ae-sub">
-                Date
-                <input type="date" className="ae-in" value={draft.date} onChange={(e) => setDraft((p) => ({ ...p, date: e.target.value }))} />
-              </label>
-              <label className="ae-sub">
-                Time
-                <input type="time" className="ae-in" value={draft.time} onChange={(e) => setDraft((p) => ({ ...p, time: e.target.value }))} />
-              </label>
+    <div className="beta-ritual-overlay beta-reminders-host">
+      <div
+        className="jmodal open"
+        role="presentation"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <section className="jm-in glass" role="dialog" aria-modal="true" aria-label="Reminders">
+          <h2 className="jm-title">Reminders</h2>
+          <div className="ae">
+            <label className="ae-l" htmlFor="ritual-action-text">My action</label>
+            <input
+              id="ritual-action-text"
+              className="ae-in ae-action"
+              maxLength={140}
+              placeholder="Write one action"
+              value={draft.action}
+              onChange={(event) => {
+                setDraft((prev) => ({ ...prev, action: event.target.value }));
+                setNote("");
+              }}
+            />
+
+            <p className="ae-l">Reminder</p>
+            <div className="ae-seg" role="radiogroup" aria-label="Reminder frequency">
+              {([
+                ["once", "Once"],
+                ["daily", "Daily"],
+                ["weekly", "Weekly"],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`seg-b${draft.frequency === value ? " on" : ""}`}
+                  role="radio"
+                  aria-checked={draft.frequency === value}
+                  onClick={() => setFrequency(value)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-          ) : null}
-          {draft.frequency === "daily" ? (
-            <div className="ae-row">
-              <label className="ae-sub">
-                Time
-                <input type="time" className="ae-in" value={draft.time} onChange={(e) => setDraft((p) => ({ ...p, time: e.target.value }))} />
-              </label>
-            </div>
-          ) : null}
-          {draft.frequency !== "off" ? (
+
+            {draft.frequency === "once" ? (
+              <div className="ae-row">
+                <label className="ae-sub">
+                  Date
+                  <input
+                    type="date"
+                    className="ae-in"
+                    value={draft.date}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, date: event.target.value }))}
+                  />
+                </label>
+                <label className="ae-sub">
+                  Time
+                  <input
+                    type="time"
+                    className="ae-in"
+                    value={draft.time}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, time: event.target.value }))}
+                  />
+                </label>
+              </div>
+            ) : null}
+            {draft.frequency === "weekly" ? (
+              <div className="ae-row">
+                <label className="ae-sub">
+                  Day of the week
+                  <select
+                    className="ae-in ae-select"
+                    value={draft.weekDay}
+                    onChange={(event) =>
+                      setDraft((prev) => ({ ...prev, weekDay: event.target.value }))
+                    }
+                  >
+                    {WEEK_DAYS.map((day) => (
+                      <option key={day.value} value={day.value}>
+                        {day.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ae-sub">
+                  Time
+                  <input
+                    type="time"
+                    className="ae-in"
+                    value={draft.time}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, time: event.target.value }))}
+                  />
+                </label>
+              </div>
+            ) : null}
+            {draft.frequency === "daily" ? (
+              <div className="ae-row">
+                <label className="ae-sub">
+                  Time
+                  <input
+                    type="time"
+                    className="ae-in"
+                    value={draft.time}
+                    onChange={(event) => setDraft((prev) => ({ ...prev, time: event.target.value }))}
+                  />
+                </label>
+              </div>
+            ) : null}
+
             <label className="ae-sub ae-tz">
               Timezone
-              <select className="ae-in" value={draft.tz} onChange={(e) => setDraft((p) => ({ ...p, tz: e.target.value }))}>
+              <select
+                className="ae-in"
+                value={draft.tz}
+                onChange={(event) => setDraft((prev) => ({ ...prev, tz: event.target.value }))}
+              >
                 {zones.map((zone) => (
                   <option key={zone} value={zone}>{zone}</option>
                 ))}
               </select>
             </label>
-          ) : null}
-          <div className="ae-save">
-            <button className="tlink" type="button" onClick={save}>Save</button>
-          </div>
-          {note ? <p className="ae-note">{note}</p> : null}
-          <p className="ae-demo">Demo — no email or notification will be sent.</p>
-          <button className="tlink" type="button" onClick={() => setPreviewOpen((v) => !v)}>Preview reminder</button>
-          {previewOpen ? (
-            <div className="ae-prev">
-              {draft.action.trim() ? (
-                <>
-                  <p className="ae-prev-t">{draft.action.trim()}</p>
-                  <p>{nextReminderText(draft)}</p>
-                </>
-              ) : (
-                <p>Have you acted today as the person you want to become?</p>
-              )}
+
+            <div className="stay-actions ae-save">
+              <button className="tlink" type="button" onClick={save}>Save</button>
             </div>
-          ) : null}
-        </div>
-        <p className="links small">
-          <button className="tlink" type="button" onClick={onClose}>Close</button>
-        </p>
-      </section>
+            {note ? <p className="ae-note">{note}</p> : null}
+            <p className="ae-demo">Demo</p>
+          </div>
+          <p className="links small">
+            <button className="tlink" type="button" onClick={onClose}>Close</button>
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

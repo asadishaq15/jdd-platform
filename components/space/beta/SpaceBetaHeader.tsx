@@ -5,7 +5,6 @@ import BrandMark from "../../brand/BrandMark";
 import ThemeToggle from "../../layout/ThemeToggle";
 import type { AccountSummary } from "../../../lib/space-data";
 import type { SpaceUiVersion } from "../../../lib/space-ui-version";
-import SpaceUiToggle from "../SpaceUiToggle";
 import SpaceNotificationsDropdown, { useSpaceNotifications } from "./SpaceNotificationsDropdown";
 
 export type SpaceProfileAction =
@@ -22,17 +21,17 @@ export type SpaceProfileAction =
 export default function SpaceBetaHeader({
   account,
   menuOpen,
-  uiVersion,
-  onUiVersionChange,
+  uiVersion: _uiVersion,
+  onUiVersionChange: _onUiVersionChange,
   onToggleMenu,
   onCloseMenu,
   onProfileAction,
   onSignOut,
   topStart,
-  showUiToggle = true,
 }: {
   account: AccountSummary;
   menuOpen: boolean;
+  /** Kept for call-site compatibility; New/Classic toggle is no longer shown. */
   uiVersion: SpaceUiVersion;
   onUiVersionChange: (version: SpaceUiVersion) => void;
   onToggleMenu: () => void;
@@ -41,8 +40,6 @@ export default function SpaceBetaHeader({
   onSignOut: () => void;
   /** Top-left control (e.g. Back on detail windows), matching AuthShell topStart. */
   topStart?: ReactNode;
-  /** New/Classic toggle — hidden on overlay pages like Explore. */
-  showUiToggle?: boolean;
 }) {
   const initial = account.fullName.trim().charAt(0).toUpperCase() || "G";
   const [bellOpen, setBellOpen] = useState(false);
@@ -86,9 +83,6 @@ export default function SpaceBetaHeader({
         <span className="dash-title">My Space</span>
       </div>
       <div className="dash-controls">
-        {showUiToggle ? (
-          <SpaceUiToggle version={uiVersion} onChange={onUiVersionChange} />
-        ) : null}
         {/* Order matches My Journey: light mode → bell (+dot) → profile */}
         <ThemeToggle />
         <div className="beta-bell-wrap">
@@ -109,7 +103,12 @@ export default function SpaceBetaHeader({
             </svg>
             {hasUnread ? <span className="beta-bell-badge" aria-hidden="true" /> : null}
           </button>
-          <SpaceNotificationsDropdown open={bellOpen} items={items} onAnswer={answer} />
+          <SpaceNotificationsDropdown
+            open={bellOpen}
+            items={items}
+            onAnswer={answer}
+            onOpenReminders={() => openAction("reminders")}
+          />
         </div>
         <div className="pmenu-wrap">
           <button

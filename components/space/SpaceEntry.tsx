@@ -14,7 +14,6 @@ import MyJourneyPage from "./beta/MyJourneyPage";
 import type { SpaceProfileAction } from "./beta/SpaceBetaHeader";
 import OrderCardFlow from "./beta/OrderCardFlow";
 import PerfumeOilFlow from "./beta/PerfumeOilFlow";
-import SpaceUiToggle from "./SpaceUiToggle";
 import StatesExplorePage from "./StatesExplorePage";
 import SpaceNotificationsDropdown, { useSpaceNotifications } from "./beta/SpaceNotificationsDropdown";
 import { getWorld, HospitalityWorld, worldDetails } from "../../lib/worlds";
@@ -398,9 +397,6 @@ function DashboardHeader({ account, guest, menuOpen, uiVersion, onUiVersionChang
       <span aria-hidden="true" />
       <div className="dash-brand"><BrandMark className="dash-logo" /><span className="dash-title">My Space</span></div>
       <div className="dash-controls">
-        {onUiVersionChange && (
-          <SpaceUiToggle version={uiVersion} onChange={onUiVersionChange} />
-        )}
         {/* Same cluster as My Journey: light mode → bell (+dot) → profile */}
         <ThemeToggle />
         <div className="space-bell-wrap">
@@ -421,7 +417,12 @@ function DashboardHeader({ account, guest, menuOpen, uiVersion, onUiVersionChang
             </svg>
             {hasUnread ? <span className="space-bell-badge" aria-hidden="true" /> : null}
           </button>
-          <SpaceNotificationsDropdown open={bellOpen} items={items} onAnswer={answer} />
+          <SpaceNotificationsDropdown
+            open={bellOpen}
+            items={items}
+            onAnswer={answer}
+            onOpenReminders={() => openModal("reminders")}
+          />
         </div>
         <div className="pmenu-wrap">
           <button
