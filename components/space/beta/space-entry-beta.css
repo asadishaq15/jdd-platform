@@ -684,7 +684,7 @@ body.night .space-entry-beta {
   mask-image: none;
 }
 
-/* All-edge merge into --beta-bg (same pattern as Ritual / Community) */
+/* Soft edge merge into --beta-bg (avoid opaque letterbox / full-frame wash) */
 .beta-identity-dunes::after {
   content: "";
   position: absolute;
@@ -694,33 +694,29 @@ body.night .space-entry-beta {
   background:
     linear-gradient(
       180deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 12%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 55%, transparent) 0%,
+      transparent 14%
     ),
     linear-gradient(
       0deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 12%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 55%, transparent) 0%,
+      transparent 14%
     ),
     linear-gradient(
       90deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 55%, transparent) 10%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 35%, transparent) 0%,
+      transparent 12%
     ),
     linear-gradient(
       270deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 55%, transparent) 10%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 35%, transparent) 0%,
+      transparent 12%
     ),
     radial-gradient(
-      ellipse 160% 85% at 50% 50%,
-      transparent 48%,
-      color-mix(in srgb, var(--beta-bg) 35%, transparent) 78%,
-      var(--beta-bg) 96%
+      ellipse 170% 95% at 50% 50%,
+      transparent 62%,
+      color-mix(in srgb, var(--beta-bg) 18%, transparent) 88%,
+      color-mix(in srgb, var(--beta-bg) 40%, transparent) 100%
     );
 }
 
@@ -736,9 +732,18 @@ body.night .space-entry-beta {
 .beta-loop-video {
   position: relative;
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  /* Light shell: page color under unpainted frames */
+  background: var(--beta-bg, #f4f4f2);
   transform: translateZ(0);
   backface-visibility: hidden;
+}
+
+/* Dark mode: never show a white blank <video> plate */
+body.night .beta-loop-video {
+  background: #000;
 }
 
 .beta-loop-video > .beta-loop-video-layer {
@@ -755,9 +760,13 @@ body.night .space-entry-beta {
   backface-visibility: hidden;
 }
 
+/* is-active selects the theme layer; is-ready reveals it after a real frame (or timeout) */
 .beta-loop-video > .beta-loop-video-layer.is-active {
-  opacity: 1;
   z-index: 1;
+}
+
+.beta-loop-video > .beta-loop-video-layer.is-active.is-ready {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1841,7 +1850,7 @@ body:not(.night) .beta-scene-light {
   mask-image: none;
 }
 
-/* Top/bottom merge into --beta-bg; wide radial so sides stay full-bleed */
+/* Soft top/bottom merge; avoid heavy letterbox bars */
 .beta-ritual-video-wrap::after {
   content: "";
   position: absolute;
@@ -1851,21 +1860,19 @@ body:not(.night) .beta-scene-light {
   background:
     linear-gradient(
       180deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 14%,
-      transparent 34%
+      color-mix(in srgb, var(--beta-bg) 60%, transparent) 0%,
+      transparent 16%
     ),
     linear-gradient(
       0deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 14%,
-      transparent 34%
+      color-mix(in srgb, var(--beta-bg) 60%, transparent) 0%,
+      transparent 16%
     ),
     radial-gradient(
-      ellipse 160% 78% at 50% 48%,
-      transparent 52%,
-      color-mix(in srgb, var(--beta-bg) 35%, transparent) 78%,
-      var(--beta-bg) 96%
+      ellipse 170% 90% at 50% 48%,
+      transparent 64%,
+      color-mix(in srgb, var(--beta-bg) 18%, transparent) 88%,
+      color-mix(in srgb, var(--beta-bg) 40%, transparent) 100%
     );
 }
 
@@ -2085,8 +2092,6 @@ body:not(.night) .beta-scene-light {
   height: min(36vh, 300px);
   flex-shrink: 0;
   margin: 0 auto;
-  transform: scale(0.96);
-  transform-origin: center center;
   overflow: hidden;
   pointer-events: none;
   opacity: 1;
@@ -2094,7 +2099,7 @@ body:not(.night) .beta-scene-light {
   mask-image: none;
 }
 
-/* All-edge merge into --beta-bg */
+/* Soft edge merge — avoid white rectangular halo around globe */
 .beta-community-video-band::after {
   content: "";
   position: absolute;
@@ -2104,33 +2109,29 @@ body:not(.night) .beta-scene-light {
   background:
     linear-gradient(
       180deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 12%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 50%, transparent) 0%,
+      transparent 14%
     ),
     linear-gradient(
       0deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 70%, transparent) 12%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 50%, transparent) 0%,
+      transparent 14%
     ),
     linear-gradient(
       90deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 55%, transparent) 10%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 30%, transparent) 0%,
+      transparent 12%
     ),
     linear-gradient(
       270deg,
-      var(--beta-bg) 0%,
-      color-mix(in srgb, var(--beta-bg) 55%, transparent) 10%,
-      transparent 28%
+      color-mix(in srgb, var(--beta-bg) 30%, transparent) 0%,
+      transparent 12%
     ),
     radial-gradient(
-      ellipse 160% 85% at 50% 50%,
-      transparent 48%,
-      color-mix(in srgb, var(--beta-bg) 35%, transparent) 78%,
-      var(--beta-bg) 96%
+      ellipse 170% 95% at 50% 50%,
+      transparent 64%,
+      color-mix(in srgb, var(--beta-bg) 16%, transparent) 88%,
+      color-mix(in srgb, var(--beta-bg) 36%, transparent) 100%
     );
 }
 
@@ -3190,21 +3191,19 @@ body.night .beta-circle-detail > .body.dob-intro {
     background:
       linear-gradient(
         180deg,
-        var(--beta-bg) 0%,
-        color-mix(in srgb, var(--beta-bg) 78%, transparent) 18%,
-        transparent 40%
+        color-mix(in srgb, var(--beta-bg) 65%, transparent) 0%,
+        transparent 18%
       ),
       linear-gradient(
         0deg,
-        var(--beta-bg) 0%,
-        color-mix(in srgb, var(--beta-bg) 78%, transparent) 18%,
-        transparent 40%
+        color-mix(in srgb, var(--beta-bg) 65%, transparent) 0%,
+        transparent 18%
       ),
       radial-gradient(
-        ellipse 160% 78% at 50% 48%,
-        transparent 52%,
-        color-mix(in srgb, var(--beta-bg) 35%, transparent) 78%,
-        var(--beta-bg) 96%
+        ellipse 170% 90% at 50% 48%,
+        transparent 64%,
+        color-mix(in srgb, var(--beta-bg) 20%, transparent) 88%,
+        color-mix(in srgb, var(--beta-bg) 42%, transparent) 100%
       );
   }
 
@@ -3247,8 +3246,6 @@ body.night .beta-circle-detail > .body.dob-intro {
     height: min(28vh, 220px);
     flex-shrink: 0;
     margin: 0 auto;
-    transform: scale(1.05);
-    transform-origin: center center;
   }
 
   .beta-community-video-band::after {
@@ -3256,21 +3253,19 @@ body.night .beta-circle-detail > .body.dob-intro {
     background:
       linear-gradient(
         180deg,
-        var(--beta-bg) 0%,
-        color-mix(in srgb, var(--beta-bg) 70%, transparent) 16%,
-        transparent 36%
+        color-mix(in srgb, var(--beta-bg) 50%, transparent) 0%,
+        transparent 16%
       ),
       linear-gradient(
         0deg,
-        var(--beta-bg) 0%,
-        color-mix(in srgb, var(--beta-bg) 70%, transparent) 16%,
-        transparent 36%
+        color-mix(in srgb, var(--beta-bg) 50%, transparent) 0%,
+        transparent 16%
       ),
       radial-gradient(
-        ellipse 140% 90% at 50% 50%,
-        transparent 50%,
-        color-mix(in srgb, var(--beta-bg) 40%, transparent) 78%,
-        var(--beta-bg) 96%
+        ellipse 160% 95% at 50% 50%,
+        transparent 62%,
+        color-mix(in srgb, var(--beta-bg) 18%, transparent) 88%,
+        color-mix(in srgb, var(--beta-bg) 38%, transparent) 100%
       );
   }
 
