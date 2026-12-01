@@ -139,6 +139,35 @@ export default function SpaceEntry({
     void signOutToLogin();
   }
 
+  function handleFlowProfileAction(action: SpaceProfileAction) {
+    setFlow(null);
+    setMenuOpen(false);
+    if (action === "journey") {
+      setModal("journey");
+      return;
+    }
+    if (action === "explore") {
+      setExploreOpen(true);
+      return;
+    }
+    if (action === "events") {
+      setModal("events");
+      return;
+    }
+    setModal(action);
+  }
+
+  const flowHeaderProps = {
+    account,
+    menuOpen,
+    uiVersion,
+    onUiVersionChange: onUiVersionChange || (() => {}),
+    onToggleMenu: () => setMenuOpen((value) => !value),
+    onCloseMenu: () => setMenuOpen(false),
+    onProfileAction: handleFlowProfileAction,
+    onSignOut: signOut,
+  } as const;
+
   if (flow === "order") {
     return (
       <OrderCardFlow
@@ -148,6 +177,7 @@ export default function SpaceEntry({
         state={state}
         onSave={updateState}
         onClose={() => setFlow(null)}
+        {...flowHeaderProps}
       />
     );
   }
@@ -158,6 +188,7 @@ export default function SpaceEntry({
         world={world}
         state={state}
         onClose={() => setFlow(null)}
+        {...flowHeaderProps}
       />
     );
   }
@@ -169,6 +200,7 @@ export default function SpaceEntry({
         active={ritualActive}
         onSave={updateState}
         onClose={() => setFlow(null)}
+        {...flowHeaderProps}
       />
     );
   }
