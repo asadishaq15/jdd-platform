@@ -22,7 +22,3 @@ export const SPACE_SLIDES: readonly SpaceSlideDef[] = [
 ] as const;
 
 export const SPACE_SLIDE_COUNT = SPACE_SLIDES.length;
-
-export function padSlideIndex(index: number) {
-  return String(index + 1).padStart(2, "0");
-}

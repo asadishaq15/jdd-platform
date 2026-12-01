@@ -272,7 +272,7 @@ export default function SpaceDeck({
     >
       <div className="beta-deck-top">
         <div key={displayedIndex} className="beta-slide-chrome-wrap beta-chrome--fade">
-          <SlideChrome index={displayedIndex} title={slideTitle} />
+          <SlideChrome title={slideTitle} />
         </div>
       </div>
 

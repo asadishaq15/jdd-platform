@@ -485,7 +485,6 @@ body.night .space-entry-beta {
   text-transform: uppercase;
 }
 
-.beta-slide-index { color: var(--beta-accent); }
 .beta-slide-title { color: var(--beta-soft-text); }
 
 .beta-chrome--fade .beta-slide-chrome {
