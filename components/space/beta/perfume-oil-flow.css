@@ -52,34 +52,33 @@
   margin-inline: auto;
 }
 
+/* Content-sized steps — page (.beta-oil-flow) scrolls; no height:100% clip */
 .space-entry-beta > .beta-oil-flow .beta-oil-view.ritual-steps {
   display: flex;
   flex-direction: column;
   width: min(560px, 100%);
-  height: 100%;
-  max-height: 100%;
+  height: auto;
+  max-height: none;
   min-height: 0;
   margin-inline: auto;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
 }
 
-/* Steps list fills space ABOVE the CTA — CTA stays clear below */
 .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   margin-top: 28px;
   margin-bottom: 0;
   min-height: 0;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
 }
 
 .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv li {
-  flex: 1 1 auto;
-  align-content: center;
+  flex: 0 0 auto;
+  align-content: start;
   padding: 18px 0;
 }
 
@@ -446,12 +445,13 @@ body.night .beta-oil-overlay .stay-actions .tlink:focus-visible {
     white-space: normal;
   }
 
-  /* Ritual steps: stop stretching rows (match invitation ritual mobile spacing) */
+  /* Ritual steps: tighter mobile spacing (base rules already content-sized / no clip) */
   .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv {
     flex: 0 0 auto;
     justify-content: flex-start;
     margin-top: 22px;
     gap: 0;
+    overflow: visible;
   }
 
   .space-entry-beta > .beta-oil-flow .ritual-steps .rit.ritv li {
