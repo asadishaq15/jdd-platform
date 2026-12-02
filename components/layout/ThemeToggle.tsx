@@ -9,9 +9,10 @@ function readInitialNight() {
     return true;
   }
   try {
-    return localStorage.getItem(THEME_KEY) === "dark";
+    // Dark is default; only explicit "light" opts out.
+    return localStorage.getItem(THEME_KEY) !== "light";
   } catch {
-    return false;
+    return true;
   }
 }
 

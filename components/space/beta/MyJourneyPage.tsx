@@ -21,11 +21,12 @@ function readJourneyLight() {
     return false;
   }
   try {
-    if (typeof localStorage !== "undefined" && localStorage.getItem(THEME_KEY) === "dark") {
+    // Dark is default; only explicit "light" is day mode.
+    if (typeof localStorage !== "undefined" && localStorage.getItem(THEME_KEY) !== "light") {
       return false;
     }
   } catch {
-    // ignore
+    return false;
   }
   return true;
 }
