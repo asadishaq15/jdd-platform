@@ -382,6 +382,10 @@ body.night textarea.free {
   .view-card > :first-child {
     margin-top: 0;
   }
+  /* Drop margin-top: auto so footer links don't force center-spread clipping */
+  .view-card > .links.small:last-child {
+    margin-top: 24px !important;
+  }
 }
 
 @media (min-width: 640px) {

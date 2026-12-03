@@ -436,12 +436,6 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
 .visitor-app .scr[data-name="login"] .login-act{
   padding-bottom:calc(env(safe-area-inset-bottom) + 52px);
 }
-@media (max-height:720px){
-  .visitor-app .scr[data-name="login"] .col:not(.auth-loading){
-    justify-content:flex-start;
-    padding-top:8px;
-  }
-}
 /* Sign-in / sign-up loader — vertically center (login stage is otherwise top-pinned) */
 .visitor-app .col.auth-loading,
 .visitor-app .scr[data-name="login"] .col.auth-loading,
@@ -499,6 +493,20 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
 .visitor-app .scr, .visitor-app .scr.on, .visitor-app .scr.left{ transition:none !important; }
 .visitor-app .w, .visitor-app .fade, .visitor-app .scr.on .w, .visitor-app .scr.on .fade{ animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
 @media (max-width:640px){
+  /* Short phones: top-align + scroll instead of vertical-center clipping */
+  .visitor-app{ --act-h:140px; }
+  .visitor-app .col{ justify-content:flex-start; }
+  .visitor-app .stage{
+    justify-content:flex-start;
+    flex:0 0 auto;
+    padding-top:12px;
+    padding-bottom:20px;
+  }
+  /* Login: top-align on all mobile widths (loader/auth-loading stays centered) */
+  .visitor-app .scr[data-name="login"] .col:not(.auth-loading){
+    justify-content:flex-start;
+    padding-top:8px;
+  }
   .visitor-app .body.lines > span{ display:block; white-space:nowrap; text-align:center; }
   .visitor-app .body.lines{
     font-size:min(15px, 3.75vw) !important;
@@ -514,7 +522,7 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
     margin-left:0;
     margin-right:0;
   }
-  /* DOB: flex-start so short phones scroll from the title (center clips the top) */
+  /* DOB: keep existing overrides (compatible with the shared mobile defaults) */
   .visitor-app .scr[data-name="dob"]{
     --act-h: 132px;
   }
