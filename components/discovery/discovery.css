@@ -360,6 +360,30 @@ body.night textarea.free {
   margin: 0;
 }
 
+@media (max-width: 640px) {
+  /* DOB / short panels: avoid vertical center clipping the top */
+  .discover-shell {
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .discover-stage {
+    flex: 1 0 auto;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 16px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  }
+  .view-card {
+    min-height: 0;
+  }
+  .view-card > :first-child {
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 640px) {
   .states-grid { grid-template-columns: repeat(3, 1fr); gap: 30px 24px; }
 }

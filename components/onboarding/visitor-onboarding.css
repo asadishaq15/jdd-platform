@@ -514,13 +514,16 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
     margin-left:0;
     margin-right:0;
   }
-  /* DOB: sit content nearer the vertical center on phones only */
+  /* DOB: flex-start so short phones scroll from the title (center clips the top) */
+  .visitor-app .scr[data-name="dob"]{
+    --act-h: 132px;
+  }
   .visitor-app .scr[data-name="dob"] .col{
-    justify-content:center;
+    justify-content:flex-start;
   }
   .visitor-app .scr[data-name="dob"] .stage{
     flex:0 0 auto;
-    justify-content:center;
+    justify-content:flex-start;
     padding-top:12px;
     padding-bottom:20px;
   }
