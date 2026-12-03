@@ -507,6 +507,15 @@ body.night .visitor-app .email-input{ border-bottom-color:var(--field); }
     justify-content:flex-start;
     padding-top:8px;
   }
+  /* Access-code row: drop absolute bottom pin so it isn't clipped under the fold */
+  .visitor-app .scr[data-name="login"] .code-row{
+    position:static;
+    margin-top:20px;
+    padding:0 4px 12px;
+  }
+  .visitor-app .scr[data-name="login"] .login-act{
+    padding-bottom:12px;
+  }
   .visitor-app .body.lines > span{ display:block; white-space:nowrap; text-align:center; }
   .visitor-app .body.lines{
     font-size:min(15px, 3.75vw) !important;
