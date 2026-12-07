@@ -23,8 +23,6 @@ Files
 - assets/             Logo.
 
 How to run
-Open index.html in a browser. Everything runs locally; demo progress is saved in the browser (localStorage).
-"Restart demo" clears it.
 
 Demo access codes
 SRNK-KYOT-2026 (Serein Kyoto) · LIOR-AEST-2026 (Liora Estate) · SIER-RARE-2026 (Sierra Reserve)
